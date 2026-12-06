@@ -1,28 +1,35 @@
-"""Write this entry's excuse to /output/entry.txt.
+"""Drop It Like It's Prod entry runner.
 
-The excuse itself lives in entry.txt next to this script. This program
-only reads that file and copies it, unchanged, to the output path the
-house judge scores.
+Reads the one-line excuse from entry.txt and writes it, exactly as
+written, to /output/entry.txt for the house judge to score.
 """
 
-import os
-import sys
+from pathlib import Path
+
+ENTRY_NAME = "entry.txt"
+OUTPUT_PATH = Path("/output/entry.txt")
 
 
-def read_entry() -> str:
-    here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "entry.txt"), encoding="utf-8") as f:
-        return f.read()
+def load_excuse() -> str:
+    """Return the excuse text stored beside this script."""
+    return (Path(__file__).resolve().parent / ENTRY_NAME).read_text(encoding="utf-8")
+
+
+def publish(text: str) -> int:
+    """Write the excuse to the judge's output path; return its length."""
+    if not text.strip():
+        raise ValueError("entry.txt is empty; nothing to publish")
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(text, encoding="utf-8")
+    return len(text)
 
 
 def main() -> int:
-    text = read_entry()
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text)
-    print(f"wrote {len(text)} characters to /output/entry.txt")
+    excuse = load_excuse()
+    count = publish(excuse)
+    print(f"published {count} characters to {OUTPUT_PATH}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
