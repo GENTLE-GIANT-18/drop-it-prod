@@ -1,0 +1,1 @@
+I didn't drop the production database — I performed an unscheduled migration to the void, and the backups were last seen boarding a flight to nowhere.
